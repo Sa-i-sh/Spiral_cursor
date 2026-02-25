@@ -5,35 +5,41 @@ import time
 import threading
 
 running = False
-direction = 1
 
 def spiral_motion():
-    global running, direction
+    global running
 
     try:
         print("Spiral started")
 
         width, height = pyautogui.size()
-        center_x = width // 2
-        center_y = height // 2
+        center_x, center_y = pyautogui.position()
 
+        max_radius = min(center_x, center_y, width - center_x, height - center_y) - 10
         t = 0
-        max_radius = min(width, height) // 2 - 10
         radius = 0
+        radius_step = 2
+        angle_step = 0.15
+
+        growing = True
 
         while running:
-            radius = direction * 3 * t
-
             x = center_x + radius * math.cos(t)
             y = center_y + radius * math.sin(t)
 
-            if x <= 0 or x >= width or y <= 0 or y >= height:
-                direction *= -1
-                t = 0
-                continue
-
             pyautogui.moveTo(x, y)
-            t += 0.5
+            
+            t += angle_step
+
+            if growing:
+                radius += radius_step
+                if radius >= max_radius:
+                    growing = False
+            else:
+                radius -= radius_step
+                if radius <= 0:
+                    growing = True
+                    
             time.sleep(0.01)
 
     except Exception as e:
@@ -41,7 +47,7 @@ def spiral_motion():
         running = False
 
 def start_motion():
-    global running, direction
+    global running
     if not running:
         running = True
         threading.Thread(target=spiral_motion, daemon=True).start()
